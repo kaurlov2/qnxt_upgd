@@ -1,0 +1,25 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="ClaimsUtility.SiteMaster" %>
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <title>Claims Utility</title>
+    <link href="~/Site.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div class="navbar">
+            <a href="Default.aspx">Home</a>
+            <a href="About.aspx">About</a>
+            <a href="Contact.aspx">Contact</a>
+            <a href="Claimupdate.aspx">Claim Update</a>
+        </div>
+        <div class="content">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </div>
+        <footer>
+            <p>&copy; 2025 Claims Utility</p>
+        </footer>
+    </form>
+</body>
+</html>

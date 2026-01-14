@@ -1,0 +1,34 @@
+{
+    "name": "DS_SVA_PI",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "QNXTUpgrade_1",
+            "type": "LinkedServiceReference",
+            "parameters": {
+                "Server": {
+                    "value": "@dataset().Server",
+                    "type": "Expression"
+                },
+                "Database": {
+                    "value": "@dataset().DB",
+                    "type": "Expression"
+                }
+            }
+        },
+        "parameters": {
+            "Server": {
+                "type": "string"
+            },
+            "DB": {
+                "type": "string"
+            }
+        },
+        "folder": {
+            "name": "Payment_Integrity"
+        },
+        "annotations": [],
+        "type": "SqlServerTable",
+        "schema": []
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}

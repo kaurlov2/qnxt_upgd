@@ -1,0 +1,412 @@
+{
+    "name": "Eligibility_Provider_Upgrade",
+    "properties": {
+        "activities": [
+            {
+                "name": "Set variable_server",
+                "type": "SetVariable",
+                "dependsOn": [],
+                "policy": {
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "server",
+                    "value": "172.214.29.103"
+                }
+            },
+            {
+                "name": "Set variable_Database",
+                "type": "SetVariable",
+                "dependsOn": [
+                    {
+                        "activity": "Set variable_server",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "Databse",
+                    "value": "QNXT_PLANDATA_UNV"
+                }
+            },
+            {
+                "name": "Select_EthnicId",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Set variable_ELig_Database",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "QNXTUpgrade_1",
+                    "type": "LinkedServiceReference",
+                    "parameters": {
+                        "Server": {
+                            "value": "@variables('server')",
+                            "type": "Expression"
+                        },
+                        "Database": {
+                            "value": "@variables('Databse')",
+                            "type": "Expression"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": "SELECT Ethnicid FROM QNXT_PLANDATA_UNV.dbo.Member;"
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "00:05:00"
+                }
+            },
+            {
+                "name": "Data_Selection_From View",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Select_EthnicId",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "QNXTUpgrade_1",
+                    "type": "LinkedServiceReference",
+                    "parameters": {
+                        "Server": {
+                            "value": "@variables('server')",
+                            "type": "Expression"
+                        },
+                        "Database": {
+                            "value": "@variables('Databse')",
+                            "type": "Expression"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": "SELECT memid, Ethnicid FROM QNXT_REPORTDB_UNV.dbo.Member;"
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "00:05:00"
+                }
+            },
+            {
+                "name": "SP_Update",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Data_Selection_From View",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "QNXTUpgrade_1",
+                    "type": "LinkedServiceReference",
+                    "parameters": {
+                        "Server": {
+                            "value": "@variables('server')",
+                            "type": "Expression"
+                        },
+                        "Database": {
+                            "value": "@variables('Elig_Database')",
+                            "type": "Expression"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": "exec sp_Eligibility_Member_Update"
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "00:10:00"
+                }
+            },
+            {
+                "name": "Insert_License",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "SP_Fetch_Data",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "QNXTUpgrade_1",
+                    "type": "LinkedServiceReference",
+                    "parameters": {
+                        "Server": {
+                            "value": "@variables('server')",
+                            "type": "Expression"
+                        },
+                        "Database": {
+                            "value": "@variables('Databse')",
+                            "type": "Expression"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": "INSERT INTO QNXT_PLANDATA_UNV.dbo.LICENSE (PROVID, LICENSEID, EFFDATE) \nSELECT PROVID, LICENSEID, EFFDATE FROM QNXT_REPORTDB_UNV.dbo.[License-Update] WHERE ERRORCODE = '';"
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "00:10:00"
+                }
+            },
+            {
+                "name": "Select_Table_Data",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Insert_License",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "QNXTUpgrade_1",
+                    "type": "LinkedServiceReference",
+                    "parameters": {
+                        "Server": {
+                            "value": "@variables('server')",
+                            "type": "Expression"
+                        },
+                        "Database": {
+                            "value": "@variables('Databse')",
+                            "type": "Expression"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": "SELECT TOP 10 * FROM QNXT_PLANDATA_UNV.dbo.qruleprogtype;"
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "00:05:00"
+                }
+            },
+            {
+                "name": "Copy qruleprogtype_Data",
+                "type": "Copy",
+                "dependsOn": [
+                    {
+                        "activity": "Select_Table_Data",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "SqlServerSource",
+                        "queryTimeout": "02:00:00",
+                        "partitionOption": "None"
+                    },
+                    "sink": {
+                        "type": "SqlServerSink",
+                        "writeBehavior": "insert",
+                        "sqlWriterUseTableLock": false,
+                        "tableOption": "autoCreate"
+                    },
+                    "enableStaging": false,
+                    "translator": {
+                        "type": "TabularTranslator",
+                        "typeConversion": true,
+                        "typeConversionSettings": {
+                            "allowDataTruncation": true,
+                            "treatBooleanAsNumber": false
+                        }
+                    }
+                },
+                "inputs": [
+                    {
+                        "referenceName": "DS_PI_destination",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "Server": {
+                                "value": "@variables('server')",
+                                "type": "Expression"
+                            },
+                            "Database": {
+                                "value": "@variables('Databse')",
+                                "type": "Expression"
+                            },
+                            "schema": "dbo",
+                            "table": "qruleprogtype"
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "DS_PI_destination",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "Server": {
+                                "value": "@variables('server')",
+                                "type": "Expression"
+                            },
+                            "Database": {
+                                "value": "@variables('Databse')",
+                                "type": "Expression"
+                            },
+                            "schema": "dbo",
+                            "table": "qruleprogtype_Update"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Set variable_ELig_Database",
+                "type": "SetVariable",
+                "dependsOn": [
+                    {
+                        "activity": "Set variable_Database",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "Elig_Database",
+                    "value": "QNXT_ELIGPROC_UNV"
+                }
+            },
+            {
+                "name": "SP_Fetch_Data",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "SP_Update",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "QNXTUpgrade_1",
+                    "type": "LinkedServiceReference",
+                    "parameters": {
+                        "Server": {
+                            "value": "@variables('server')",
+                            "type": "Expression"
+                        },
+                        "Database": {
+                            "value": "@variables('Elig_Database')",
+                            "type": "Expression"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": "exec SP_ValidatePlanInQNXT"
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "00:10:00"
+                }
+            }
+        ],
+        "variables": {
+            "server": {
+                "type": "String",
+                "defaultValue": "172.214.29.103"
+            },
+            "Databse": {
+                "type": "String",
+                "defaultValue": "QNXT_PLANDATA_UNV"
+            },
+            "Elig_Database": {
+                "type": "String"
+            }
+        },
+        "folder": {
+            "name": "Eligibility"
+        },
+        "annotations": [],
+        "lastPublishTime": "2025-12-31T07:03:30Z"
+    },
+    "type": "Microsoft.DataFactory/factories/pipelines"
+}

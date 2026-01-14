@@ -1,0 +1,534 @@
+{
+    "name": "QNXT_Claims",
+    "properties": {
+        "activities": [
+            {
+                "name": "QNXTClaimFtech",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Set variable_Database",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "QNXTUpgrade_1",
+                    "type": "LinkedServiceReference",
+                    "parameters": {
+                        "Server": {
+                            "value": "@variables('server')",
+                            "type": "Expression"
+                        },
+                        "Database": {
+                            "value": "@variables('Databse')",
+                            "type": "Expression"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": "update dbo.claim set status='PEND' where status ='PAY' and formtype = 'UB04'  and status='PAY' and claimid in ( select claimid from dbo.claimattribute)"
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "Claim_Edit_Insertion",
+                "type": "Copy",
+                "dependsOn": [
+                    {
+                        "activity": "QNXT_M_ClaimGeneration",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "SqlServerSource",
+                        "sqlReaderQuery": "select claimid ,1 as 'claimline',1127 as 'ruleid','OKAY' as 'status','' as 'reason','test' as 'clearby',getdate() as 'cleardate' ,\r\ngetdate() as lastupdate ,'dbo' as updateid,'MANUAL' as state,'dbo' as createid,getdate() as createdate,'' as eobid ,NULL as editxml,\r\n'' as overrideroleid,'0' as sequence ,'0' as benesequence ,'' as contractid,'' as dfmsgcode,'DF' as dfmsgsrce ,'N' as reject,\r\nNULL as eoboverridemessage ,NULL as remitoverridemessage ,NULL as SfMsgCode,NULL as SfMsgSrce,NULL as IsMemResp from dbo.claim where claimid like '%M'",
+                        "queryTimeout": "02:00:00",
+                        "partitionOption": "None"
+                    },
+                    "sink": {
+                        "type": "SqlServerSink",
+                        "writeBehavior": "insert",
+                        "sqlWriterUseTableLock": false
+                    },
+                    "enableStaging": false,
+                    "translator": {
+                        "type": "TabularTranslator",
+                        "mappings": [
+                            {
+                                "source": {
+                                    "name": "claimid",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                },
+                                "sink": {
+                                    "name": "claimid",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "claimline",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "claimline",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "ruleid",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "ruleid",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "status",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "status",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "reason",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "reason",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "clearby",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "clearby",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "cleardate",
+                                    "type": "DateTime",
+                                    "physicalType": "datetime"
+                                },
+                                "sink": {
+                                    "name": "cleardate",
+                                    "type": "DateTime",
+                                    "physicalType": "smalldatetime"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "lastupdate",
+                                    "type": "DateTime",
+                                    "physicalType": "datetime"
+                                },
+                                "sink": {
+                                    "name": "lastupdate",
+                                    "type": "DateTime",
+                                    "physicalType": "datetime"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "updateid",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "updateid",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "state",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "state",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "createid",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "createid",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "createdate",
+                                    "type": "DateTime",
+                                    "physicalType": "datetime"
+                                },
+                                "sink": {
+                                    "name": "createdate",
+                                    "type": "DateTime",
+                                    "physicalType": "datetime"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "eobid",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "eobid",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "editxml",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "editxml",
+                                    "type": "String",
+                                    "physicalType": "text"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "overrideroleid",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "overrideroleid",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "sequence",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "sequence",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "benesequence",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "benesequence",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "contractid",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "contractid",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "dfmsgcode",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "dfmsgcode",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "dfmsgsrce",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "dfmsgsrce",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "reject",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "reject",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "eoboverridemessage",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "eoboverridemessage",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "remitoverridemessage",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "remitoverridemessage",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "SfMsgCode",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "SfMsgCode",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "SfMsgSrce",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "SfMsgSrce",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "IsMemResp",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "IsMemResp",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            }
+                        ],
+                        "typeConversion": true,
+                        "typeConversionSettings": {
+                            "allowDataTruncation": true,
+                            "treatBooleanAsNumber": false
+                        }
+                    }
+                },
+                "inputs": [
+                    {
+                        "referenceName": "DS_SVA_PI",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "Server": {
+                                "value": "@variables('server')",
+                                "type": "Expression"
+                            },
+                            "DB": {
+                                "value": "@variables('Databse')",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "DS_PI_destination",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "Server": {
+                                "value": "@variables('server')",
+                                "type": "Expression"
+                            },
+                            "Database": {
+                                "value": "@variables('Databse')",
+                                "type": "Expression"
+                            },
+                            "schema": "dbo",
+                            "table": "claimEdit"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Set variable_server",
+                "type": "SetVariable",
+                "dependsOn": [],
+                "policy": {
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "server",
+                    "value": "172.214.29.103"
+                }
+            },
+            {
+                "name": "Set variable_Database",
+                "type": "SetVariable",
+                "dependsOn": [
+                    {
+                        "activity": "Set variable_server",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "Databse",
+                    "value": "QNXT_PLANDATA_UNV"
+                }
+            },
+            {
+                "name": "QNXT_M_ClaimGeneration",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "QNXTClaimFtech",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "QNXTUpgrade_1",
+                    "type": "LinkedServiceReference",
+                    "parameters": {
+                        "Server": {
+                            "value": "@variables('server')",
+                            "type": "Expression"
+                        },
+                        "Database": {
+                            "value": "@variables('Databse')",
+                            "type": "Expression"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": "SELECT ltrim(rtrim(clm.claimid))+'M' as claimid,clm.referralid ,enk.enrollid ,Clm.affiliationid,Clm.facilitycode ,Clm.memid ,                  \r\nClm.billclasscode,Clm.frequencycode ,Clm.startdate ,Clm.enddate ,Clm.controlnmb ,Clm.admitdate ,                        \r\nClm.admithour ,Clm.medrecnmb ,Clm.payer,Clm.relinfo ,Clm.admittype ,Clm.asgben ,Clm.admitsource ,isnull(Clm.priorpay,0.00) as priorpay,                        \r\nClm.patientstatus ,isnull(Clm.estamtdue,0.00) as estamtdue ,Clm.esc,Clm.reason,Clm.plancrn ,Clm.plansubdate ,                  \r\nisnull(Clm.eligibleamt,0.00) as eligibleamt ,isnull(Clm.totaldeduct,0.00) as totaldeduct ,Clm.remitno ,                   \r\nNULL as adjuddate ,GETDATE() as logdate,                        \r\nClm.cleandate,'' as orgclaimid ,Clm.attendphyid ,'' as resubclaimid ,Clm.formtype ,Clm.plansubmit ,Clm.otherphyid1,                        \r\nGETDATE() AS 'lastupdate',Clm.otherphyid2 ,Clm.provrep ,'IT_DUAL' as 'updateid','IT_DUAL' as 'createid',                        \r\nClm.provrepdate ,isnull(Clm.totalamt,0.00) as totalamt , GETDATE() AS 'createdate',Clm.attendphyname ,'OPEN' as status,enk.planid ,                   \r\nisnull(Clm.eobamt,0.00) as  eobamt,                        \r\nconvert(numeric(18,2),0.00) as eobeligibleamt,                        \r\n0.00 as totalpaid,                        \r\nClm.emergency,Clm.contractid , NULL as paiddate ,Clm.drg, 'IT_DUAL' as userinitials,                         \r\nNULL as Okpaydate,                       \r\nclm.provid,Clm.okpayby,Clm.claimbypcp,isnull(Clm.shareofcost,0.00) as shareofcost,Clm.dischargehour ,Clm.haspool,Clm.ffspoolid ,                  \r\n0.00 as ffspoolamt,Clm.outofarea ,Clm.covereddays,Clm.noncovereddays,                        \r\nClm.coinsurancedays,Clm.lifereservedays,Clm.isencounter ,Clm.serviceaffilid ,Clm.dischargedate ,Clm.isemployment ,Clm.isautoaccident ,                  \r\nClm.isotheraccident ,Clm.dateonset ,Clm.similarillnessdate ,Clm.accidentstate ,Clm.manualencounter ,                        \r\nClm.isepsdt,Clm.initialprothesis ,Clm.priorprothesisdate ,Clm.isorthodontics ,Clm.orthoappldate ,Clm.orthomosrem,                        \r\n'0.00'  as totalreimburseamt,                         \r\nClm.hasdocuments ,Clm.referfrom,Clm.isstoploss ,                        \r\n'0.00' as totalrefundamt  ,                 \r\nClm.planresub ,Clm.planresubdate ,Clm.hascareplan ,Clm.reimbursemember ,isnull(Clm.totalsubmitdiscount,0.00) as totalsubmitdiscount, isnull(Clm.totaladdlmemamt,0.00) as totaladdlmemamt ,isnull(Clm.totalmemamt,0.00) as totalmemamt  ,Clm.importfinal ,      \r\nClm.payeeid,Clm.claimsourceid,Clm.carryoverintdays ,                        \r\nClm.enrollid  as externalenrollid,                \r\n'Y' as paycobbyline  ,                        \r\nconvert(numeric(18,2),0.00) as totextdeductamt ,                 \r\nCONVERT(numeric(18,2),0.00) as totextcopayamt ,                  \r\nCONVERT(numeric(18,2),0.00) as totextcoinsuranceamt ,                \r\nisnull(Clm.totalpaid - clm.ffspoolamt,0) as totextpaidamt ,                        \r\n0 as interestdays ,isnull(Clm.cobsavings,0) as cobsavings,Clm.isitsclaim ,Clm.forcedbeneprefid,Clm.adjudbeneprefid ,Clm.determiningclaimid ,                  \r\nClm.eobreceived ,Clm.isbasesupplemental ,Clm.privacypayeeid ,Clm.suppresseob ,isnull(Clm.cobsavingsapplied,0) as cobsavingsapplied ,                     \r\n'C' as calccobbyline,      Clm.haslien ,Clm.hasrefundrequest ,Clm.mspclaim,Clm.msppayeeid ,                   \r\nisnull(Clm.reimbursemedicareamt,0) as reimbursemedicareamt ,Clm.reject ,isnull(Clm.reimbursecopayamt,0)as reimbursecopayamt ,Clm.mempaidamt                   \r\n,Clm.exportdate837 ,Clm.externalpricing ,Clm.importdate837 ,Clm.externaldcn ,Clm.networkaffilid ,                  \r\nClm.doshragrporgpolid,Clm.currhragrporgpolid,                        \r\nclm.claimid as Primaryclaimid,                        \r\nClm.outlierid ,Clm.nonmember ,Clm.mhbstatus ,Clm.isrepricingclaim ,isnull(Clm.rebilltotalamt,0) as rebilltotalamt ,Clm.rebillreleasedate ,                  \r\nClm.otherphyid1name ,Clm.otherphyid2name ,Clm.voidreasonid ,Clm.missinginformation ,Clm.contractnetworkid                   \r\n,Clm.formcreationdate ,isnull(Clm.billtypeprefix,0) as billtypeprefix,                  \r\nClm.isltc,Clm.BenefitsAssignment ,Clm.ProviderTaxonomyCode ,Clm.DeceasedDate ,Clm.NoWorkFromDate ,Clm.NoWorkToDate ,Clm.SignatureOnFile ,                  \r\nClm.SpecialProgramCode ,                        \r\nClm.EOBRequested,NULL as COBPaidDate,                         \r\nClm.copcid ,Clm.ProviderParStatus ,isnull(Clm.CobLessorAmtMethodApplied,0) as CobLessorAmtMethodApplied,Clm.MedicareCrossoverIndicator,                  \r\nClm.Dcn,Clm.ExternalFinancialStatus ,Clm.MergeFromEnrollId,                  \r\nClm.TotMemSpendDown,                    \r\nClm.IsNxPbaClaim,                    \r\nClm.NxPbaPatientEventId,                  \r\nClm.ExternalClaimId,                       \r\nClm.MedicareCrossoverOccurred,                    \r\nClm.MedicareRemittanceDate,                    \r\nClm.IsDualEligPaymentReady,                              \r\nClm.ExternalContractId,                    \r\nClm.CobComputationRuleApplied,      \r\nClm.ArchiveReady,    \r\nClm.PriorICUDays    ,  \r\nClm.ThirdPartyContract,  \r\nClm.IsNSA INTO #claim from qnxt_plandata_UNV.dbo.claim clm inner join QNXT_PLANDATA_UNV.dbo.enrollkeys enk with (nolock)on enk.memid= Clm.memid and enk.segtype ='INT'                   \r\nwhere status='PEND'\r\n \r\n-- TO Insert secondary claim in claim table                        \r\nINSERT INTO QNXT_PLANDATA_UNV.dbo.claim                        \r\nselect DISTINCT * from #claim     \r\n "
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            }
+        ],
+        "variables": {
+            "server": {
+                "type": "String",
+                "defaultValue": "172.214.29.103"
+            },
+            "Databse": {
+                "type": "String",
+                "defaultValue": "QNXT_PLANDATA_UNV"
+            }
+        },
+        "folder": {
+            "name": "QNXT"
+        },
+        "annotations": [],
+        "lastPublishTime": "2025-12-24T12:28:26Z"
+    },
+    "type": "Microsoft.DataFactory/factories/pipelines"
+}

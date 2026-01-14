@@ -1,0 +1,18 @@
+<Scenarios>
+  <Scenario name="ClaimStatusUpdate">
+    <Description>Update claim status for a given ClaimID</Description>
+    <Sql>UPDATE QNXT_PLANDATA_UNV.dbo.Claim SET status = @NewStatus WHERE claimid = @ClaimID;</Sql>
+  </Scenario>
+  <Scenario name="Member">
+    <Description>Get member data by fullName</Description>
+    <Sql>SELECT memid,ethnicid,fullname,status FROM QNXT_PLANDATA_UNV.dbo.Member WHERE fullName = @MemberName;</Sql>
+  </Scenario>
+  <Scenario name="ClaimAttribute">
+    <Description>Update claim attribute column for a given ClaimID</Description>
+    <Sql>UPDATE QNXT_PLANDATA_UNV.dbo.ClaimAttribute SET {ColumnName} = @Value WHERE ClaimID = @ClaimID;</Sql>
+  </Scenario>
+  <Scenario name="ClaimEdit">
+    <Description>Update claim edit column for a given ClaimID</Description>
+    <Sql>UPDATE QNXT_PLANDATA_UNV.dbo.ClaimEdit SET {ColumnName} = @Value WHERE ClaimID = @ClaimID;</Sql>
+  </Scenario>
+</Scenarios>

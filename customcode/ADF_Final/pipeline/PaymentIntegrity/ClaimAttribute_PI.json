@@ -1,0 +1,287 @@
+{
+    "name": "ClaimAttribute_PI",
+    "properties": {
+        "activities": [
+            {
+                "name": "ClaimFtech",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Set variable_Database",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "QNXTUpgrade_1",
+                    "type": "LinkedServiceReference",
+                    "parameters": {
+                        "Server": {
+                            "value": "@variables('server')",
+                            "type": "Expression"
+                        },
+                        "Database": {
+                            "value": "@variables('Databse')",
+                            "type": "Expression"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": "update dbo.claim set status='PAID' where status ='PAY' and formtype = 'UB04'  and cleandate >= getdate()-30"
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "ClaimAttribute_Insertion",
+                "type": "Copy",
+                "dependsOn": [
+                    {
+                        "activity": "ClaimFtech",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "SqlServerSource",
+                        "sqlReaderQuery": "select distinct claimid,'C09970222' as attributeid,getdate() as effdate \n,'Refund_ID-KY-MA-MS-NY-VA_$130929_11192024_DMS 623 Claims.xls' as thevalue ,'2078-12-31 00:00:00' as termdate, 'dbo' as createid,\ngetdate() as createdate , 'dbo' as updateid , getdate() as lastupdate from \ndbo.claim where status='PAID' \n ",
+                        "queryTimeout": "02:00:00",
+                        "partitionOption": "None"
+                    },
+                    "sink": {
+                        "type": "SqlServerSink",
+                        "writeBehavior": "insert",
+                        "sqlWriterUseTableLock": false
+                    },
+                    "enableStaging": false,
+                    "translator": {
+                        "type": "TabularTranslator",
+                        "mappings": [
+                            {
+                                "source": {
+                                    "name": "claimid",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                },
+                                "sink": {
+                                    "name": "claimid",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "attributeid",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "attributeid",
+                                    "type": "String",
+                                    "physicalType": "char"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "effdate",
+                                    "type": "DateTime",
+                                    "physicalType": "datetime"
+                                },
+                                "sink": {
+                                    "name": "effdate",
+                                    "type": "DateTime",
+                                    "physicalType": "smalldatetime"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "thevalue",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "thevalue",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "termdate",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "termdate",
+                                    "type": "DateTime",
+                                    "physicalType": "smalldatetime"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "createid",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "createid",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "createdate",
+                                    "type": "DateTime",
+                                    "physicalType": "datetime"
+                                },
+                                "sink": {
+                                    "name": "createdate",
+                                    "type": "DateTime",
+                                    "physicalType": "datetime"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "updateid",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                },
+                                "sink": {
+                                    "name": "updateid",
+                                    "type": "String",
+                                    "physicalType": "varchar"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "lastupdate",
+                                    "type": "DateTime",
+                                    "physicalType": "datetime"
+                                },
+                                "sink": {
+                                    "name": "lastupdate",
+                                    "type": "DateTime",
+                                    "physicalType": "datetime"
+                                }
+                            }
+                        ],
+                        "typeConversion": true,
+                        "typeConversionSettings": {
+                            "allowDataTruncation": true,
+                            "treatBooleanAsNumber": false
+                        }
+                    }
+                },
+                "inputs": [
+                    {
+                        "referenceName": "DS_SVA_PI",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "Server": {
+                                "value": "@variables('server')",
+                                "type": "Expression"
+                            },
+                            "DB": {
+                                "value": "@variables('Databse')",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "DS_PI_destination",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "Server": {
+                                "value": "@variables('server')",
+                                "type": "Expression"
+                            },
+                            "Database": {
+                                "value": "@variables('Databse')",
+                                "type": "Expression"
+                            },
+                            "schema": "dbo",
+                            "table": "claimattribute"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Set variable_server",
+                "type": "SetVariable",
+                "dependsOn": [],
+                "policy": {
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "server",
+                    "value": "172.214.29.103"
+                }
+            },
+            {
+                "name": "Set variable_Database",
+                "type": "SetVariable",
+                "dependsOn": [
+                    {
+                        "activity": "Set variable_server",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "Databse",
+                    "value": "QNXT_PLANDATA_UNV"
+                }
+            }
+        ],
+        "variables": {
+            "server": {
+                "type": "String",
+                "defaultValue": "172.214.29.103"
+            },
+            "Databse": {
+                "type": "String",
+                "defaultValue": "QNXT_PLANDATA_UNV"
+            }
+        },
+        "folder": {
+            "name": "Payment_Integrity"
+        },
+        "annotations": [],
+        "lastPublishTime": "2025-12-24T12:25:48Z"
+    },
+    "type": "Microsoft.DataFactory/factories/pipelines"
+}

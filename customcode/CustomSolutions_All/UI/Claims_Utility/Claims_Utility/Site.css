@@ -1,0 +1,8 @@
+body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f4f4f4; }
+.navbar { background: #003366; padding: 10px; }
+.navbar a { color: #fff; margin-right: 20px; text-decoration: none; font-weight: bold; }
+.navbar a:hover { text-decoration: underline; }
+.content { margin: 30px; background: #fff; padding: 20px; border-radius: 6px; box-shadow: 0 2px 8px #ccc; }
+footer { text-align: center; color: #888; margin-top: 40px; }
+.button { background: #0078d7; color: #fff; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px; }
+.button:hover { background: #005fa3; }

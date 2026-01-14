@@ -1,0 +1,50 @@
+{
+    "name": "DS_PI_destination",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "QNXTUpgrade_Destination",
+            "type": "LinkedServiceReference",
+            "parameters": {
+                "Server": {
+                    "value": "@dataset().Server",
+                    "type": "Expression"
+                },
+                "Database": {
+                    "value": "@dataset().Database",
+                    "type": "Expression"
+                }
+            }
+        },
+        "parameters": {
+            "Server": {
+                "type": "string"
+            },
+            "Database": {
+                "type": "string"
+            },
+            "schema": {
+                "type": "string"
+            },
+            "table": {
+                "type": "string"
+            }
+        },
+        "folder": {
+            "name": "Payment_Integrity"
+        },
+        "annotations": [],
+        "type": "SqlServerTable",
+        "schema": [],
+        "typeProperties": {
+            "schema": {
+                "value": "@dataset().schema",
+                "type": "Expression"
+            },
+            "table": {
+                "value": "@dataset().table",
+                "type": "Expression"
+            }
+        }
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}
